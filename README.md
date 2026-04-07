@@ -1,51 +1,163 @@
-# DevOps Engineering Assignment: Real-Time Chat App
+# DevOps Engineering Assignment: Real-Time Chat Application
 
-Welcome! In this assignment, you are tasked with fixing a broken staging environment for our Real-Time Chat web application. 
+## Live Demo
+http://3.236.23.231
 
-A junior developer recently attempted to containerize this application using Docker and NGINX, but the deployment is currently failing on multiple fronts. Your job is to debug their configuration files and get the application fully operational via Docker Compose.
+---
 
-## System Architecture
+## Project Overview
+This project is a real-time WebSocket chat application deployed using Docker, Docker Compose, Nginx, and AWS EC2.
 
-The application is built using two primary containers:
-1. **Backend (`backend`)**: A Python-based FastAPI server operating on Port 8000. It handles persistent, real-time WebSocket connections on the `/ws` endpoint.
-2. **Frontend Proxy (`nginx`)**: An NGINX container mapped to Port 80. It is responsible for serving the static files from the `frontend/` directory, while simultaneously intercepting and reverse-proxying all WebSocket upgrade requests down to the backend container.
+The goal of this assignment was to debug and fix a broken containerized deployment setup without modifying the backend application logic. The issues were primarily related to container networking, reverse proxy configuration, and WebSocket handling.
 
-### Directory Structure
+---
+
+## Tech Stack
+- Docker
+- Docker Compose
+- Nginx
+- FastAPI (Backend)
+- WebSocket
+- AWS EC2
+- GitHub Actions (CI/CD)
+
+---
+
+## Architecture
+
 ```text
-realtime-chat-app/
-├── app/
-│   ├── main.py              # FastAPI application server
-│   └── requirements.txt     # Python dependencies
-├── frontend/
-│   └── index.html           # Simple, styled single-page HTML client
-├── Dockerfile               # Instructions to build the Python backend image
-├── docker-compose.yml       # Composes both NGINX and Python Backend services
-└── nginx.conf               # Configuration for NGINX routing and WS proxy
-```
+User Browser
+      ↓
+AWS EC2 Public IP (Port 80)
+      ↓
+Nginx Container
+      ├── Serves Frontend (HTML/CSS/JS)
+      └── Proxies /ws → Backend
+                      ↓
+             FastAPI Backend Container
+Issues Identified and Fixes
+1. Backend Binding Issue (Container Networking)
 
-## Your Mission
+Problem:
+The FastAPI application was running on 127.0.0.1:8000, making it inaccessible from other containers.
 
-If you run `docker-compose up -d --build` right now, the containers will start, but the application will not work. You need to debug and fix the following three critical issues:
+Fix:
+Updated the Dockerfile to run the application on:
 
-### 1. Fix the Docker Binding (Container Networking)
-The FastAPI backend container is refusing external connections—even from the NGINX container! 
-* **Hint:** Look at how the `uvicorn` command is binding its host in the `Dockerfile`. Inside a Docker container, binding to `localhost` or `127.0.0.1` makes the service unreachable to other containers on the Docker network.
+0.0.0.0:8000
 
-### 2. Fix the Missing User Interface (Volume Mounts)
-If you navigate to `http://localhost` right now, you will likely see the default "Welcome to NGINX" page instead of the chat application.
-* **Hint:** Check `docker-compose.yml`. How is the `nginx` container supposed to get access to the static HTML files located in the local `frontend/` directory? 
+Result:
+Enabled communication between Nginx and backend container.
 
-### 3. Fix the WebSocket Tunnel (Reverse Proxy Configuration)
-Once the UI is visible, the chat app will continuously say "Disconnected" because the WebSocket handshake is failing.
-* **Hint #1:** In `nginx.conf`, the `proxy_pass` is attempting to route to `localhost:8000`. Does `localhost` mean the same thing inside the NGINX container as it does on your laptop? How do containers communicate with each other in a Compose network?
-* **Hint #2:** NGINX requires explicit headers to convert standard HTTP traffic into a persistent WebSocket tunnel. Some of the required `Upgrade` headers appear to be missing or disabled.
+2. Frontend Not Loading (Volume Mount Issue)
 
-## Deliverables
+Problem:
+Nginx was not serving the frontend because the frontend/ directory was not mounted into the container.
 
-Submit your finalized, corrected codebase. We will evaluate your submission by executing:
+Fix:
+Updated docker-compose.yml:
 
-```bash
-docker-compose up -d --build
-```
+volumes:
+  - ./frontend:/usr/share/nginx/html:ro
 
-If everything is configured correctly, we should instantly see the UI and be able to open multiple browser tabs at `http://localhost` to chat back and forth in real-time. Good luck!
+Result:
+Frontend UI is now correctly served by Nginx.
+
+3. WebSocket Connection Failure (Reverse Proxy Issue)
+
+Problem:
+Nginx was incorrectly proxying WebSocket requests to localhost:8000.
+
+Fix:
+Updated nginx.conf to use Docker service name:
+
+upstream backend_app {
+    server backend:8000;
+}
+proxy_pass http://backend_app/ws;
+
+Result:
+Correct routing of WebSocket traffic inside Docker network.
+
+4. Missing WebSocket Upgrade Headers
+
+Problem:
+WebSocket connection failed because required headers were missing.
+
+Fix:
+Added:
+
+proxy_http_version 1.1;
+proxy_set_header Upgrade $http_upgrade;
+proxy_set_header Connection "upgrade";
+
+Result:
+Successful WebSocket connection and real-time chat functionality.
+
+Docker Networking Explanation
+
+Docker Compose creates a shared network where services can communicate using service names.
+
+backend → accessible as backend:8000
+nginx → communicates with backend via internal network
+
+This avoids using localhost between containers.
+
+Nginx Reverse Proxy Explanation
+
+Nginx acts as the entry point for all incoming traffic:
+
+Serves frontend static files
+Routes /ws requests to backend
+Handles WebSocket upgrade
+WebSocket Handling
+
+WebSockets require HTTP upgrade headers. Without these:
+
+UI loads
+but connection stays Disconnected
+
+Proper headers enable persistent real-time communication.
+
+Deployment (AWS EC2)
+Steps:
+Created EC2 Ubuntu instance
+Installed:
+Docker
+Docker Compose
+Git
+Cloned repository
+Ran:
+docker compose up -d --build
+Opened port 80 in security group
+Accessed application via public IP
+CI/CD Pipeline (GitHub Actions)
+
+A GitHub Actions workflow automates deployment.
+
+Workflow:
+
+On every push to main:
+
+SSH into EC2
+Pull latest code
+Rebuild containers
+Restart application
+Workflow file:
+.github/workflows/deploy.yml
+How to Run
+Clone repo
+git clone https://github.com/christalselvin/devops-websocket-chat-assignment.git
+cd devops-websocket-chat-assignment
+Run application
+docker compose up -d --build
+Access
+http://localhost
+Validation
+Frontend loads successfully
+WebSocket shows Connected
+Multiple browser tabs communicate in real-time
+CI/CD deployment works on push
+Author
+
+Christal Selvin
