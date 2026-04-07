@@ -159,5 +159,77 @@ WebSocket shows Connected
 Multiple browser tabs communicate in real-time
 CI/CD deployment works on push
 
+## Bonus Improvements (Optional)
+
+Although not required for the core assignment, the following production-grade improvements are recommended for a real-world deployment.
+
+---
+
+### 1. HTTPS with Domain + Let's Encrypt
+In a production environment, the application should be exposed securely over HTTPS instead of plain HTTP.
+
+**Recommended approach:**
+- Point a domain name to the EC2 public IP
+- Use Nginx as reverse proxy
+- Install Certbot
+- Generate a free SSL certificate using Let's Encrypt
+
+**Benefit:**
+- Encrypted traffic
+- Secure WebSocket communication using `wss://`
+- Better production readiness
+
+---
+
+### 2. Monitoring
+Basic monitoring can be added to observe system and container health.
+
+**Recommended tools:**
+- **Netdata** → lightweight server and container monitoring
+- **Grafana + Prometheus** → advanced metrics and dashboards
+
+**Useful metrics to monitor:**
+- CPU usage
+- Memory usage
+- Docker container status
+- Network traffic
+- Nginx and backend availability
+
+**Benefit:**
+- Easier troubleshooting
+- Better operational visibility
+- Production monitoring support
+
+---
+
+### 3. Redis Container
+Redis can be introduced as an optional improvement for scaling and message handling.
+
+**Possible use cases:**
+- Shared pub/sub system for WebSocket messages
+- Session or connection state tracking
+- Temporary caching
+
+**Why it helps:**
+In a single-container backend setup, messages stay within one backend instance.  
+If the application is scaled to multiple backend containers, Redis can help synchronize messages across all instances.
+
+---
+
+### 4. Load Balancer Architecture
+For higher availability, the application can be deployed behind a load balancer.
+
+**Suggested production architecture:**
+
+```text
+Users
+   ↓
+AWS Load Balancer
+   ↓
+Nginx / Reverse Proxy Layer
+   ↓
+Multiple FastAPI Backend Containers
+
+
 Author:
 Christal Selvin
