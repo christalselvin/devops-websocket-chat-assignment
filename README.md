@@ -161,10 +161,6 @@ CI/CD deployment works on push
 
 ## Bonus Improvements (Optional)
 
-Although not required for the core assignment, the following production-grade improvements are recommended for a real-world deployment.
-
----
-
 ### 1. HTTPS with Domain + Let's Encrypt
 In a production environment, the application should be exposed securely over HTTPS instead of plain HTTP.
 
@@ -181,12 +177,6 @@ In a production environment, the application should be exposed securely over HTT
 
 ---
 
-### 2. Monitoring
-Basic monitoring can be added to observe system and container health.
-
-**Recommended tools:**
-- **Netdata** → lightweight server and container monitoring
-- **Grafana + Prometheus** → advanced metrics and dashboards
 
 **Useful metrics to monitor:**
 - CPU usage
@@ -201,7 +191,6 @@ Basic monitoring can be added to observe system and container health.
 - Production monitoring support
 
 ---
-
 ### 3. Redis Container
 Redis can be introduced as an optional improvement for scaling and message handling.
 
