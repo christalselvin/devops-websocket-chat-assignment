@@ -158,6 +158,6 @@ Frontend loads successfully
 WebSocket shows Connected
 Multiple browser tabs communicate in real-time
 CI/CD deployment works on push
-Author
 
+Author:
 Christal Selvin
