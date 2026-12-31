@@ -1,5 +1,7 @@
 # WebSocket chat on AWS EC2
 
+[![Checks](https://github.com/christalselvin/devops-websocket-chat-assignment/actions/workflows/checks.yml/badge.svg?branch=docs%2Fwebsocket-portfolio-walkthrough)](https://github.com/christalselvin/devops-websocket-chat-assignment/actions/workflows/checks.yml)
+
 **Deployment troubleshooting case study** · Docker Compose, Nginx, FastAPI and GitHub Actions
 
 The goal was to restore real-time chat without changing the backend application logic. A successful page load only verified static file delivery. The WebSocket handshake needed a separate check.
@@ -35,6 +37,10 @@ curl -fsS http://localhost/ > /dev/null
 ```
 
 Open http://localhost/ in two tabs. Check that the browser network panel shows **101 Switching Protocols** for `/ws`. Send a message in one tab and check the other. If delivery fails, inspect `docker compose logs nginx backend`. Stop the demo with `docker compose down`.
+
+## Test the backend without EC2
+
+In a Python virtual environment, run `python -m pip install -r app/requirements.txt httpx` and `python verify_chat.py`. The check connects two clients to the app in memory and verifies broadcast delivery, sender identity and the viewer count after disconnect. This does not exercise the Nginx proxy.
 
 ## Deployment boundary
 
