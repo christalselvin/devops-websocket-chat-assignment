@@ -1,3 +1,5 @@
+![WebSocket chat on AWS EC2 — two connected chat bubbles](docs/cover.jpg)
+
 # WebSocket chat on AWS EC2
 
 [![Checks](https://github.com/christalselvin/devops-websocket-chat-assignment/actions/workflows/checks.yml/badge.svg?branch=docs%2Fwebsocket-portfolio-walkthrough)](https://github.com/christalselvin/devops-websocket-chat-assignment/actions/workflows/checks.yml)
@@ -8,13 +10,7 @@ The goal was to restore real-time chat without changing the backend application 
 
 ## Request path
 
-```mermaid
-flowchart TD
-    A[Browser] --> B[Nginx on port 80]
-    B -->|GET /| C[Read-only frontend mount]
-    B -->|Upgrade /ws| D[FastAPI on backend port 8000]
-    D -->|WebSocket messages| B
-```
+![Nginx serves static files at / and proxies two-way WebSocket traffic at /ws to FastAPI on port 8000.](docs/workflow.svg)
 
 ## What I changed
 
